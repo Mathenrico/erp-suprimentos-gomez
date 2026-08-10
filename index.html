@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suprimentos Gomez - ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #conteudoDinamico, #conteudoDinamico * { visibility: visible; }
+            #conteudoDinamico { position: absolute; left: 0; top: 0; width: 100%; }
+            button { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900 px-6 py-4 flex justify-between items-center shadow-md">
+        <h1 class="text-xl font-bold text-emerald-500 tracking-wider">SUPRIMENTOS GOMEZ <span class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded ml-2">PRO</span></h1>
+        <div class="flex gap-3">
+            <button onclick="abrirModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-lg">+ Nova Requisição</button>
+        </div>
+    </header>
+
+    <div class="flex flex-1">
+        <!-- Sidebar com Botões Reais Uniformes -->
+        <aside class="w-64 border-r border-slate-800 bg-slate-900/50 p-6 flex flex-col gap-3">
+            <h3 class="text-xs uppercase tracking-wider text-slate-500 font-bold mb-1">Módulos</h3>
+            
+            <button onclick="mudarModulo('todos')" id="btn-todos" class="w-full text-left px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-bold transition-all duration-200 border border-blue-400 shadow-[0_0_15px_rgba(37,99,235,0.6)] transform translate-x-1">
+                Painel Geral
+            </button>
+            <button onclick="mudarModulo('cotacoes')" id="btn-cotacoes" class="w-full text-left px-4 py-2.5 rounded-lg bg-slate-900 text-slate-300 text-sm font-medium transition-all duration-200 border border-slate-800 hover:bg-slate-800 hover:text-white shadow-sm">
+                1. Cotações
+            </button>
+            <button onclick="mudarModulo('locacoes')" id="btn-locacoes" class="w-full text-left px-4 py-2.5 rounded-lg bg-slate-900 text-slate-300 text-sm font-medium transition-all duration-200 border border-slate-800 hover:bg-slate-800 hover:text-white shadow-sm">
+                2. Locações
+            </button>
+            <button onclick="mudarModulo('compras')" id="btn-compras" class="w-full text-left px-4 py-2.5 rounded-lg bg-slate-900 text-slate-300 text-sm font-medium transition-all duration-200 border border-slate-800 hover:bg-slate-800 hover:text-white shadow-sm">
+                3. Compras
+            </button>
+            
+            <hr class="border-slate-800 my-2">
+            
+            <!-- Cadastro Rápido de Cliente -->
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800 shadow-inner">
+                <h4 class="text-xs font-bold text-slate-300 mb-2 uppercase">Cadastrar Cliente</h4>
+                <input id="cliNome" type="text" placeholder="Nome do Cliente" class="w-full bg-slate-800 text-sm p-2 rounded mb-2 border border-slate-700 text-white">
+                <select id="cliFat" class="w-full bg-slate-800 text-sm p-2 rounded mb-3 border border-slate-700 text-white">
+                    <option value="GOMEZ">Fat. GOMEZ</option>
+                    <option value="CLIENTE">Fat. CLIENTE</option>
+                </select>
+                <button onclick="cadastrarCliente()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded text-xs font-bold transition shadow">Salvar Cliente</button>
+            </div>
+
+            <!-- Cadastro Rápido de Categorias -->
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800 shadow-inner">
+                <h4 class="text-xs font-bold text-slate-300 mb-2 uppercase">Nova Categoria</h4>
+                <input id="catNome" type="text" placeholder="Ex: Perfis, Chapas..." class="w-full bg-slate-800 text-sm p-2 rounded mb-2 border border-slate-700 text-white">
+                <button onclick="cadastrarCategoria()" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-1.5 rounded text-xs font-bold transition shadow">Salvar Categoria</button>
+            </div>
+
+            <!-- Cadastro Rápido de Produtos Vinculados (Novo) -->
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800 shadow-inner">
+                <h4 class="text-xs font-bold text-slate-300 mb-2 uppercase">Novo Produto</h4>
+                <select id="prodCategoriaSelect" class="w-full bg-slate-800 text-sm p-2 rounded mb-2 border border-slate-700 text-white">
+                    <!-- Preenchido via JS -->
+                </select>
+                <input id="prodNome" type="text" placeholder="Nome do Produto/Material" class="w-full bg-slate-800 text-sm p-2 rounded mb-2 border border-slate-700 text-white">
+                <button onclick="cadastrarProduto()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 rounded text-xs font-bold transition shadow">Salvar Produto</button>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="tituloModulo" class="text-2xl font-bold text-white">Painel Geral de Requisições</h2>
+            </div>
+            
+            <div id="conteudoDinamico" class="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-xl">
+                <!-- Tabela injetada via JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Nova Requisição -->
+    <div id="modalRequisicao" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50">
+        <div class="bg-slate-900 p-8 rounded-xl border border-slate-800 w-full max-w-md shadow-2xl">
+            <h3 class="text-lg font-bold mb-4 text-white">Nova Requisição / Pedido</h3>
+            <form id="formNovaReq" onsubmit="criarRequisicao(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Tipo de Operação</label>
+                    <select id="tipoOperacao" class="w-full bg-slate-800 border border-slate-700 p-2.5 rounded-lg text-white text-sm">
+                        <option value="Compra">Compra</option>
+                        <option value="Locação">Locação</option>
+                        <option value="Cotação">Cotação</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Cliente / Solicitante</label>
+                    <select id="clienteRequisicao" class="w-full bg-slate-800 border border-slate-700 p-2.5 rounded-lg text-white text-sm">
+                        <!-- Preenchido via JavaScript -->
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" onclick="fecharModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm text-slate-300 font-semibold">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm text-white font-semibold shadow-lg">Gerar Requisição</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
