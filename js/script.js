@@ -33,7 +33,7 @@ async function fazerLogin(event) {
     const email = document.getElementById('loginEmail').value;
     const senha = document.getElementById('loginSenha').value;
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
+    const { error } = await supabaseClient.auth.signInWithPassword({
         email: email,
         password: senha
     });
@@ -55,7 +55,7 @@ async function cadastrarCliente() {
 
     const { error } = await supabaseClient.from('clientes').insert([{ nome, tipo_faturamento: tipo }]);
     if (error) return alert('Erro ao cadastrar cliente.');
-    
+   
     alert('Cliente cadastrado com sucesso!');
     document.getElementById('cliNome').value = '';
     renderizarClientesSelect();
@@ -65,7 +65,7 @@ async function renderizarClientesSelect() {
     const { data } = await supabaseClient.from('clientes').select('*');
     const select = document.getElementById('clienteRequisicao');
     if (!select || !data) return;
-    
+   
     select.innerHTML = '<option value="">Selecione o Cliente / Solicitante</option>';
     data.forEach(c => select.innerHTML += `<option value="${c.id}">${c.nome} (${c.tipo_faturamento})</option>`);
 }
@@ -77,7 +77,7 @@ async function cadastrarCategoria() {
 
     const { error } = await supabaseClient.from('categorias').insert([{ nome }]);
     if (error) return alert('Erro ao cadastrar categoria.');
-    
+   
     alert('Categoria cadastrada com sucesso!');
     document.getElementById('catNome').value = '';
     renderizarCategoriasSelect();
@@ -87,7 +87,7 @@ async function renderizarCategoriasSelect() {
     const { data } = await supabaseClient.from('categorias').select('*');
     const select = document.getElementById('prodCategoriaSelect');
     if (!select || !data) return;
-    
+   
     select.innerHTML = '<option value="">Selecione a Categoria</option>';
     data.forEach(cat => select.innerHTML += `<option value="${cat.id}">${cat.nome}</option>`);
 }
@@ -126,7 +126,7 @@ async function carregarRequisicoes() {
 
     const container = document.getElementById('conteudoDinamico');
     if (!container) return;
-    
+   
     if (!data || data.length === 0) {
         container.innerHTML = `<p class="text-slate-400 text-center py-8">Nenhum registro encontrado para este módulo.</p>`;
         return;
@@ -151,8 +151,8 @@ async function carregarRequisicoes() {
     data.forEach(req => {
         const dataFormatada = new Date(req.created_at).toLocaleDateString('pt-BR');
         const nomeCliente = req.clientes ? req.clientes.nome : 'Não vinculado';
-        const statusBadge = req.status === 'FINALIZADO' 
-            ? '<span class="px-2 py-0.5 rounded text-xs bg-emerald-950 text-emerald-400 border border-emerald-800">FINALIZADO</span>' 
+        const statusBadge = req.status === 'FINALIZADO'
+            ? '<span class="px-2 py-0.5 rounded text-xs bg-emerald-950 text-emerald-400 border border-emerald-800">FINALIZADO</span>'
             : '<span class="px-2 py-0.5 rounded text-xs bg-amber-950 text-amber-400 border border-amber-800">PENDENTE</span>';
 
         html += `
@@ -162,9 +162,12 @@ async function carregarRequisicoes() {
                 <td class="p-3 text-slate-300">${nomeCliente}</td>
                 <td class="p-3 text-center">${statusBadge}</td>
                 <td class="p-3 text-center text-slate-400">${dataFormatada}</td>
-                <td class="p-3 text-center">
+                <td class="p-3 text-center flex justify-center gap-2">
                     <button onclick="verDetalhes('${req.id}', '${nomeCliente}', '${req.tipo}', '${req.status}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold transition">
                         Ver / Painel
+                    </button>
+                    <button onclick="excluirRequisicao('${req.id}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                        Excluir
                     </button>
                 </td>
             </tr>
@@ -177,7 +180,7 @@ async function carregarRequisicoes() {
 
 function mudarModulo(modulo) {
     moduloAtual = modulo;
-    
+   
     ['todos', 'cotacoes', 'locacoes', 'compras'].forEach(m => {
         const btn = document.getElementById(`btn-${m}`);
         if (btn) {
@@ -197,8 +200,8 @@ function mudarModulo(modulo) {
     carregarRequisicoes();
 }
 
-function abrirModal() { 
-    document.getElementById('modalRequisicao').classList.remove('hidden'); 
+function abrirModal() {
+    document.getElementById('modalRequisicao').classList.remove('hidden');
     renderizarClientesSelect();
 }
 function fecharModal() { document.getElementById('modalRequisicao').classList.add('hidden'); }
@@ -219,6 +222,23 @@ async function criarRequisicao(event) {
     carregarRequisicoes();
 }
 
+// --- FUNÇÃO DE EXCLUSÃO DA REQUISIÇÃO ---
+async function excluirRequisicao(id) {
+    if (!confirm("Tem certeza que deseja excluir esta requisição? Esta ação removerá todos os itens e cotações vinculados.")) return;
+
+    const { error } = await supabaseClient
+        .from('requisicoes')
+        .delete()
+        .eq('id', id);
+    
+    if (error) {
+        alert("Erro ao excluir: " + error.message);
+    } else {
+        alert("Requisição excluída com sucesso!");
+        carregarRequisicoes();
+    }
+}
+
 // --- PAINEL DE DETALHES ---
 async function verDetalhes(id, clienteNome, tipo, status) {
     const container = document.getElementById('conteudoDinamico');
@@ -226,7 +246,7 @@ async function verDetalhes(id, clienteNome, tipo, status) {
     const { data: itens } = await supabaseClient.from('itens_requisicao').select('*').eq('requisicao_id', id);
     const { data: cotacoes } = await supabaseClient.from('cotacoes_fornecedores').select('*').eq('requisicao_id', id);
 
-    let itensHtml = (!itens || itens.length === 0) 
+    let itensHtml = (!itens || itens.length === 0)
         ? `<tr><td colspan="3" class="p-4 text-center text-slate-500 italic">Nenhum material adicionado.</td></tr>`
         : itens.map(item => `
             <tr class="hover:bg-slate-800/40 transition border-b border-slate-800">
@@ -421,7 +441,7 @@ function exportarXLS(cliente, tipo) {
         </body>
         </html>
     `], { type: 'application/vnd.ms-excel' });
-    
+   
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = `relatorio-${cliente.toLowerCase().replace(/\s+/g, '-')}.xls`;
