@@ -6,14 +6,11 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let moduloAtual = 'todos';
 
 // --- CONTROLE DE AUTENTICAÇÃO COM SUPABASE ---
-
-// Monitora se o usuário já está logado ao carregar a página
 supabaseClient.auth.onAuthStateChange((event, session) => {
     const telaLogin = document.getElementById('telaLogin');
     const appSistema = document.getElementById('appSistema');
 
     if (session) {
-        // Usuário autenticado: esconde o login e mostra o sistema
         if (telaLogin) telaLogin.classList.add('hidden');
         if (appSistema) {
             appSistema.classList.remove('hidden');
@@ -23,7 +20,6 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
         renderizarClientesSelect();
         renderizarCategoriasSelect();
     } else {
-        // Sem sessão: mostra o login e esconde o sistema
         if (telaLogin) telaLogin.classList.remove('hidden');
         if (appSistema) {
             appSistema.classList.add('hidden');
@@ -161,13 +157,13 @@ async function carregarRequisicoes() {
 
         html += `
             <tr class="hover:bg-slate-800/40 transition border-b border-slate-800">
-                <td class="p-3 text-blue-400 font-mono">#${req.id.slice(0, 8)}</td>
+                <td class="p-3 text-emerald-400 font-mono">#${req.id.slice(0, 8)}</td>
                 <td class="p-3 text-white">${req.tipo}</td>
                 <td class="p-3 text-slate-300">${nomeCliente}</td>
                 <td class="p-3 text-center">${statusBadge}</td>
                 <td class="p-3 text-center text-slate-400">${dataFormatada}</td>
                 <td class="p-3 text-center">
-                    <button onclick="verDetalhes('${req.id}', '${nomeCliente}', '${req.tipo}', '${req.status}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                    <button onclick="verDetalhes('${req.id}', '${nomeCliente}', '${req.tipo}', '${req.status}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold transition">
                         Ver / Painel
                     </button>
                 </td>
@@ -186,7 +182,7 @@ function mudarModulo(modulo) {
         const btn = document.getElementById(`btn-${m}`);
         if (btn) {
             if (m === modulo) {
-                btn.className = "w-full text-left px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-bold transition-all duration-200 border border-blue-400 shadow-[0_0_15px_rgba(37,99,235,0.6)] transform translate-x-1";
+                btn.className = "w-full text-left px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold transition-all duration-200 border border-emerald-400 shadow-[0_0_15px_rgba(5,150,105,0.6)] transform translate-x-1";
             } else {
                 btn.className = "w-full text-left px-4 py-2.5 rounded-lg bg-slate-900 text-slate-300 text-sm font-medium transition-all duration-200 border border-slate-800 hover:bg-slate-800 hover:text-white shadow-sm";
             }
@@ -252,10 +248,9 @@ async function verDetalhes(id, clienteNome, tipo, status) {
 
     container.innerHTML = `
         <div id="painelExportavel" class="space-y-6 bg-slate-900 p-2 rounded-lg">
-            <!-- Cabeçalho -->
             <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 flex justify-between items-center shadow-lg">
                 <div>
-                    <button onclick="carregarRequisicoes()" class="text-xs text-blue-400 hover:underline mb-2 inline-block">← Voltar para lista</button>
+                    <button onclick="carregarRequisicoes()" class="text-xs text-emerald-400 hover:underline mb-2 inline-block">← Voltar para lista</button>
                     <h4 class="text-xl font-bold text-white">Cliente: ${clienteNome}</h4>
                     <p class="text-xs text-slate-400 mt-1">Tipo: ${tipo} | Status: <span class="${isFinalizado ? 'text-emerald-400' : 'text-amber-400'} font-bold">${status}</span></p>
                 </div>
@@ -263,13 +258,11 @@ async function verDetalhes(id, clienteNome, tipo, status) {
                     <button onclick="exportarPDF()" class="bg-red-900/60 hover:bg-red-900 text-red-200 border border-red-700 px-3 py-1.5 rounded text-xs font-semibold transition">📄 PDF</button>
                     <button onclick="exportarJPG()" class="bg-amber-900/60 hover:bg-amber-900 text-amber-200 border border-amber-700 px-3 py-1.5 rounded text-xs font-semibold transition">🖼️ JPG</button>
                     <button onclick="exportarXLS('${clienteNome}', '${tipo}')" class="bg-emerald-900/60 hover:bg-emerald-900 text-emerald-200 border border-emerald-700 px-3 py-1.5 rounded text-xs font-semibold transition">📊 XLS</button>
-                    ${!isFinalizado ? `<button onclick="finalizarRequisicao('${id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded text-xs font-bold transition shadow-lg">✓ FINALIZAR</button>` : `<span class="text-xs text-emerald-400 font-bold bg-emerald-950 px-3 py-1.5 rounded border border-emerald-800">ENCERRADO</span>`}
+                    ${!isFinalizado ? `<button onclick="finalizarRequisicao('${id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded text-xs font-bold transition shadow-lg shadow-emerald-900/20">✓ FINALIZAR</button>` : `<span class="text-xs text-emerald-400 font-bold bg-emerald-950 px-3 py-1.5 rounded border border-emerald-800">ENCERRADO</span>`}
                 </div>
             </div>
 
-            <!-- Grid de Tabelas -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Materiais -->
                 <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 shadow-lg">
                     <div class="flex justify-between items-center mb-4">
                         <h5 class="font-bold text-slate-300">Lista de Materiais</h5>
@@ -281,11 +274,10 @@ async function verDetalhes(id, clienteNome, tipo, status) {
                     </table>
                 </div>
 
-                <!-- Quadro de Concorrência -->
                 <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 shadow-lg">
                     <div class="flex justify-between items-center mb-4">
                         <h5 class="font-bold text-slate-300">Quadro de Concorrência</h5>
-                        ${!isFinalizado ? `<button onclick="adicionarCotacao('${id}', '${clienteNome}', '${tipo}', '${status}')" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 text-xs rounded font-semibold">+ Fornecedor</button>` : ''}
+                        ${!isFinalizado ? `<button onclick="adicionarCotacao('${id}', '${clienteNome}', '${tipo}', '${status}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 text-xs rounded font-semibold">+ Fornecedor</button>` : ''}
                     </div>
                     <table class="w-full text-sm border-collapse border border-slate-800">
                         <thead><tr class="bg-slate-950 text-slate-400"><th class="p-2.5 text-left border border-slate-800">Fornecedor</th><th class="p-2.5 text-center border border-slate-800">Valor Total</th><th class="p-2.5 text-center border border-slate-800">Status</th></tr></thead>
