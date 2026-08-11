@@ -5,11 +5,51 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let moduloAtual = 'todos';
 
-document.addEventListener('DOMContentLoaded', () => {
-    carregarRequisicoes();
-    renderizarClientesSelect();
-    renderizarCategoriasSelect();
+// --- CONTROLE DE AUTENTICAÇÃO COM SUPABASE ---
+
+// Monitora se o usuário já está logado ao carregar a página
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    const telaLogin = document.getElementById('telaLogin');
+    const appSistema = document.getElementById('appSistema');
+
+    if (session) {
+        // Usuário autenticado: esconde o login e mostra o sistema
+        if (telaLogin) telaLogin.classList.add('hidden');
+        if (appSistema) {
+            appSistema.classList.remove('hidden');
+            appSistema.classList.add('flex');
+        }
+        carregarRequisicoes();
+        renderizarClientesSelect();
+        renderizarCategoriasSelect();
+    } else {
+        // Sem sessão: mostra o login e esconde o sistema
+        if (telaLogin) telaLogin.classList.remove('hidden');
+        if (appSistema) {
+            appSistema.classList.add('hidden');
+            appSistema.classList.remove('flex');
+        }
+    }
 });
+
+async function fazerLogin(event) {
+    event.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const senha = document.getElementById('loginSenha').value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: senha
+    });
+
+    if (error) {
+        alert('Erro ao entrar: ' + error.message);
+    }
+}
+
+async function fazerLogout() {
+    await supabaseClient.auth.signOut();
+}
 
 // --- MÓDULO DE CLIENTES ---
 async function cadastrarCliente() {
@@ -264,7 +304,6 @@ async function abrirModalAdicionarMaterial(requisicaoId, clienteNome, tipo, stat
 
     let catsHtml = categorias.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
 
-    // Cria um modal dinâmico limpo para escolha do produto cadastrado
     const divModal = document.createElement('div');
     divModal.id = 'modalMaterialDinamico';
     divModal.className = 'fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50';
